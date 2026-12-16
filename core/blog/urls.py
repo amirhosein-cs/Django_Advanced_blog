@@ -16,5 +16,6 @@ urlpatterns = [
         views.PostDeleteView.as_view(),
         name="post-delete",
     ),
+    # Version 1 API endpoints
     path('api/v1/',include('blog.api.v1.urls')),
 ]
