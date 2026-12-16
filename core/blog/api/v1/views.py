@@ -1,11 +1,11 @@
-from rest_framework import status, viewsets
-from rest_framework.permissions import IsAuthenticatedOrReadOnly,IsAdminUser
-from rest_framework.response import Response
-from rest_framework.views import APIView
-from rest_framework.generics import ListAPIView,ListCreateAPIView,RetrieveUpdateDestroyAPIView
-from rest_framework import mixins,viewsets
-from .serializers import PostSerializer,CategorySerializer
-from django.shortcuts import get_object_or_404
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework import viewsets
+from rest_framework.filters import SearchFilter, OrderingFilter
+from rest_framework.permissions import IsAuthenticatedOrReadOnly
+
+from .paginations import CustomPagination
+from .permissions import IsOwnerOrReadOnly
+from .serializers import PostSerializer, CategorySerializer
 from ...models import Post, Category
 
 """
@@ -40,7 +40,6 @@ def postdetail(request,id):
         return Response({"detail":"the post removed" },status=status.HTTP_204_NO_CONTENT)
 """
 
-
 '''
 class PostList(APIView):
     """This class treats the getting of the posts and create new posts"""
@@ -60,9 +59,6 @@ class PostList(APIView):
         serializer.save()
         return Response(serializer.data)
 '''
-
-
-
 
 '''
 class PostDetail(APIView):
@@ -88,6 +84,8 @@ class PostDetail(APIView):
         post.delete()
         return Response({"detail":"the post removed" },status=status.HTTP_204_NO_CONTENT)
 '''
+
+'''
 class PostList(ListCreateAPIView):
     """This class treats the getting of the posts and create new posts"""
     permission_classes = [IsAuthenticatedOrReadOnly,IsAdminUser]
@@ -99,14 +97,39 @@ class PostDetail(RetrieveUpdateDestroyAPIView):
     permission_classes = [IsAuthenticatedOrReadOnly,IsAdminUser]
     serializer_class = PostSerializer
     queryset = Post.objects.filter(status=1)
+'''
+
 
 class PostModelViewSet(viewsets.ModelViewSet):
-    """this class for test and see Viewsets"""
-    permission_classes = [IsAuthenticatedOrReadOnly]
+    """
+    Provides CRUD operations for published posts.
+
+    Supports filtering by category, status, and author,
+    searching by title and content, ordering results,
+    and paginating the response.
+    """
+    permission_classes = [IsAuthenticatedOrReadOnly, IsOwnerOrReadOnly]
     serializer_class = PostSerializer
     queryset = Post.objects.filter(status=1)
 
+    # Enable filtering by specific model fields.
+    filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
+    # Define fields available for exact filtering.
+    filterset_fields = ['category', 'status', 'author']
+    # Define fields available for text-based searching.
+    search_fields = ['title', 'content']
+    # Define fields available for ordering the results.
+    ordering_fields = ['author', 'category']
+    # Apply custom pagination to limit the number of results per page.
+    pagination_class = CustomPagination
+
+
 class CategoryModelViewSet(viewsets.ModelViewSet):
+    """
+    Provides CRUD operations for blog categories.
+    """
+
+
     permission_classes = [IsAuthenticatedOrReadOnly]
     serializer_class = CategorySerializer
     queryset = Category.objects.all()

@@ -1,6 +1,6 @@
 from django.db import models
 from django.contrib.auth import get_user_model
-
+from django.urls import reverse
 # Create your models here.
 
 # getting user model object
@@ -22,6 +22,22 @@ class Post(models.Model):
 
     def __str__(self):
         return self.title
+    def get_snippet(self):
+        """
+        Returns the first five characters of the post content.
+        """
+        return self.content[:5]
+    def get_relative_url(self):
+        """
+        Returns the relative API URL of the current post.
+        """
+        return reverse("blog:api-v1:post-detail", kwargs={"pk": self.pk})
+    def get_absolute_api_url(self):
+        """
+        Returns the absolute API URL route for the current post.
+        """
+        return reverse("blog:api-v1:post-detail", kwargs={"pk": self.pk})
+
 
 
 class Category(models.Model):
