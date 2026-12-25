@@ -25,7 +25,7 @@ from drf_yasg import openapi
 # Swagger and ReDoc API documentation configuration.
 schema_view = get_schema_view(
    openapi.Info(
-      title="Todo API",
+      title="Blog Advanced API",
       default_version='v1',
       description="API documentation the Advanced Django Course.",
       contact=openapi.Contact(email="amir.h.heydari83@gmail.com"),
@@ -41,7 +41,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path("api-auth/", include("rest_framework.urls")),
     # Application URLs.
-    path("accounts/", include("django.contrib.auth.urls")),
+    path("accounts/", include("accounts.urls")),
     path("blog/", include("blog.urls")),
     #API documentation endpoints.
     path('swagger.<format>/',
