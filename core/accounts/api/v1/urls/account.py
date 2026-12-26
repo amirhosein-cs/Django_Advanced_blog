@@ -4,9 +4,13 @@ from rest_framework_simplejwt.views import (
     TokenVerifyView
 )
 
-from ..views import (RegistrationApi, CustomObtain_auth_token, CustomTokenDestroy, CustomTokenObtainPairView,
-                     ChangePasswordApiViews)
-
+from ..views import (
+    RegistrationApi,
+    CustomObtain_auth_token,
+    CustomTokenDestroy,
+    CustomTokenObtainPairView,
+    ChangePasswordApiViews
+)
 
 urlpatterns = [
     # registrations

@@ -1,17 +1,9 @@
 from rest_framework import generics
 from rest_framework.permissions import IsAuthenticated
-from .serializers import (RegistrationSerializer, CustomAuthTokenSerializer, CustomTokenObtainPairSerializer,
-                          ChangePasswordApiSerializer, ProfileSerializer)
+from ..serializers import RegistrationSerializer,ChangePasswordApiSerializer
 from rest_framework.response import Response
 from rest_framework import status
-from rest_framework.authtoken.views import ObtainAuthToken
-from rest_framework.authtoken.models import Token
-from rest_framework.views import APIView
-from rest_framework_simplejwt.views import TokenObtainPairView
 from django.contrib.auth import get_user_model
-from django.shortcuts import get_object_or_404
-
-from ...models import Profile
 
 # Create your views here.
 
@@ -40,41 +32,12 @@ class RegistrationApi(generics.GenericAPIView):
         }
         return Response(data, status=status.HTTP_201_CREATED)
 
-
-class CustomObtain_auth_token(ObtainAuthToken):
-    serializer_class = CustomAuthTokenSerializer
-
-    def post(self, request, *args, **kwargs):
-        serializer = self.serializer_class(data=request.data,
-                                           context={'request': request})
-        serializer.is_valid(raise_exception=True)
-        user = serializer.validated_data['user']
-        token, created = Token.objects.get_or_create(user=user)
-        return Response({
-            'token': token.key,
-            'user_id': user.pk,
-            'email': user.email
-        })
-
-
-class CustomTokenDestroy(APIView):
-    permission_classes = (IsAuthenticated,)
-
-    def post(self, request, *args, **kwargs):
-        request.user.auth_token.delete()
-        return Response(status=status.HTTP_204_NO_CONTENT)
-
-
-class CustomTokenObtainPairView(TokenObtainPairView):
-    serializer_class = CustomTokenObtainPairSerializer
-
-
 '''
 
 class ChangePasswordApiView(generics.GenericAPIView):
     model = User
     permission_classes = [IsAuthenticated]
-    serializer_class = ChangePasswordSerialier
+    serializer_class = ChangePasswordSerializer
 
     def get_object(self, queryset=None):
         obj = self.request.user
@@ -98,7 +61,7 @@ class ChangePasswordApiView(generics.GenericAPIView):
                 status=status.HTTP_200_OK,
             )
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-        
+
 '''
 
 
@@ -125,12 +88,3 @@ class ChangePasswordApiViews(generics.GenericAPIView):
         return Response({'message': 'Password changed successfully.'}, status=status.HTTP_200_OK)
 
 
-class ProfileApiView(generics.RetrieveUpdateAPIView):
-    serializer_class = ProfileSerializer
-    queryset = Profile.objects.all()
-    permission_classes = [IsAuthenticated]
-    def get_object(self):
-        return get_object_or_404(
-            self.get_queryset(),
-            user=self.request.user
-        )
